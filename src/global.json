@@ -1,6 +1,6 @@
 {
   "msbuild-sdks": {
-    "Uno.Sdk": "7.1.0-dev.34"
+    "Uno.Sdk": "7.2.0-dev.6"
   },
   "sdk": {
     "version": "11.0.100",

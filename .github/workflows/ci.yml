@@ -89,7 +89,7 @@ jobs:
 
   ios:
     name: iOS (Release, simulator)
-    # The iOS SDK pack (27.2) hard-requires Xcode 27.2; same runner as daily-plants
+    # .NET 11 needs Xcode 27; select-xcode picks the exact version the iOS workload asks for
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -101,10 +101,10 @@ jobs:
         with:
           workloads: ${{ env.SOLUTION_FILE }}
 
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1
+      - uses: ./.github/actions/select-xcode
         with:
-          xcode-version: "27.2"
+          platform: iOS
+          tfm: net11.0-ios
 
       - name: Show Xcode version
         run: xcodebuild -version
