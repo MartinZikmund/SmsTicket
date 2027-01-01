@@ -1,0 +1,11 @@
+{
+  "name": "smsticket-store-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node make.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}
