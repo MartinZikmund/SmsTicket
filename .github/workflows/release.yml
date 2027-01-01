@@ -19,6 +19,10 @@ on:
         description: "Upload again even if this commit already reached a store"
         type: boolean
         default: false
+      rehearse:
+        description: "Build the signed production packages from any branch and stop: no upload, no tag"
+        type: boolean
+        default: false
 
 concurrency:
   # Scoped per COMMIT: every commit is a distinct version, so per-commit runs are independent.
@@ -56,6 +60,7 @@ jobs:
         with:
           version-code-offset: ${{ vars.VERSION_CODE_OFFSET }}
       - name: Assert this is a Prod build
+        if: ${{ !inputs.rehearse }}
         run: |
           [ "${{ steps.v.outputs.channel }}" = "Prod" ] || {
             echo "::error::Release runs must resolve to the Prod channel. Ref is $GITHUB_REF."
@@ -103,6 +108,7 @@ jobs:
 
   publish-play-internal:
     needs: [version, build-android]
+    if: ${{ !inputs.rehearse }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -154,6 +160,7 @@ jobs:
 
   publish-testflight:
     needs: [version, build-ios]
+    if: ${{ !inputs.rehearse }}
     runs-on: ubuntu-24.04          # the appstore-api backend needs no macOS minutes
     timeout-minutes: 90
     env:
@@ -225,7 +232,7 @@ jobs:
   tag:
     needs: [version, build-android, publish-play-internal, build-ios, publish-testflight]
     if: >-
-      !cancelled() && needs.version.result == 'success' && needs.version.outputs.only == ''
+      !cancelled() && !inputs.rehearse && needs.version.result == 'success' && needs.version.outputs.only == ''
       && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
