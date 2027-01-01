@@ -38,6 +38,12 @@
         <PackageReference Include="MZikmund.Uno.AdMob" />
     </ItemGroup>
 
+    <!-- Community Toolkit 9 ships separate Uno and WinUI packages with the same namespaces -->
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
+        <PackageReference Include="CommunityToolkit.Uno.Controls.SettingsControls" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'windows'" />
+    </ItemGroup>
+
     <!--
       .NET 11 precompiles the whole app into one composite ReadyToRun image on Android (+19 MB per ABI download).
       MAUI apps get partial R2R by default; this opts in the same way: the app assembly and the runtime's

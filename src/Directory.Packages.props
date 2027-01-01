@@ -1,5 +1,7 @@
 <Project ToolsVersion="15.0">
     <ItemGroup>
+        <PackageVersion Include="CommunityToolkit.Uno.Controls.SettingsControls" Version="9.0.261223-preview1" />
+        <PackageVersion Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="9.0.261223-preview1" />
         <PackageVersion Include="MZikmund.Uno.AdMob" Version="1.0.0-beta.21" />
         <PackageVersion Include="MSTest" Version="4.5.3" />
         <PackageVersion Include="Xamarin.GooglePlayServices.Auth.Api.Phone" Version="118.3.1.2" />
