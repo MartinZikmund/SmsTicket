@@ -183,6 +183,12 @@
   <data name="PrepareSmsNoteTitle" xml:space="preserve">
     <value>Preparing SMS</value>
   </data>
+  <data name="SmsNotSupportedTitle" xml:space="preserve">
+    <value>Can't send SMS from here</value>
+  </data>
+  <data name="SmsNotSupportedText" xml:space="preserve">
+    <value>This device has no app for sending SMS. Buy the ticket on a phone with a SIM card.</value>
+  </data>
   <data name="ChangeCity" xml:space="preserve">
     <value>Change city</value>
   </data>

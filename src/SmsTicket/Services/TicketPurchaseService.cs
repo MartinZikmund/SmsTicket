@@ -32,7 +32,10 @@ public sealed class TicketPurchaseService
         // Listen before the SMS goes out: only messages arriving later are offered
         _confirmationListener.Start(record.Id);
         var result = await _smsService.PrepareSmsAsync(ticket.PhoneNumber, ticket.SmsText);
-        await _purchaseHistory.AddAsync(record);
+        if (result == SmsPrepareResult.Prepared)
+        {
+            await _purchaseHistory.AddAsync(record);
+        }
 
         return result;
     }

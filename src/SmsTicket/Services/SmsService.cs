@@ -7,21 +7,30 @@ public class SmsService : ISmsService
 #if __IOS__
         if (!SmsComposer.CanSendText)
         {
-            ContentDialog dlg = new ContentDialog();
-            dlg.Title = "Not supported";
-            dlg.Content = "Your device does not support telephony";
-            dlg.PrimaryButtonText = "Ok";
-            await dlg.ShowAsync();
             return SmsPrepareResult.NotSupported;
         }
 
-        await SmsComposer.ComposeAsync(recipientNumber, text);
+        return await SmsComposer.ComposeAsync(recipientNumber, text) == MessageUI.MessageComposeResult.Sent
+            ? SmsPrepareResult.Prepared
+            : SmsPrepareResult.Cancelled;
 #else
         var chatMessage = new Windows.ApplicationModel.Chat.ChatMessage();
         chatMessage.Body = text;
         chatMessage.Recipients.Add(recipientNumber);
-        await Windows.ApplicationModel.Chat.ChatMessageManager.ShowComposeSmsMessageAsync(chatMessage);
+        try
+        {
+            await Windows.ApplicationModel.Chat.ChatMessageManager.ShowComposeSmsMessageAsync(chatMessage);
+            return SmsPrepareResult.Prepared;
+        }
+#if __ANDROID__
+        // Tablets and other devices without a messaging app
+        catch (Android.Content.ActivityNotFoundException)
+#else
+        catch (Exception ex) when (ex is NotSupportedException or NotImplementedException)
 #endif
-        return SmsPrepareResult.Prepared;
+        {
+            return SmsPrepareResult.NotSupported;
+        }
+#endif
     }
 }

@@ -68,6 +68,8 @@ public class LocalizationService : ILocalizerService
     public string FavoriteAddedDescription => this[nameof(FavoriteAddedDescription)];
     public string PrepareSmsNote => this[nameof(PrepareSmsNote)];
     public string PrepareSmsNoteTitle => this[nameof(PrepareSmsNoteTitle)];
+    public string SmsNotSupportedTitle => this[nameof(SmsNotSupportedTitle)];
+    public string SmsNotSupportedText => this[nameof(SmsNotSupportedText)];
     public string ChangeCity => this[nameof(ChangeCity)];
     public string ChooseCity => this[nameof(ChooseCity)];
     public string PhotoInfo => this[nameof(PhotoInfo)];

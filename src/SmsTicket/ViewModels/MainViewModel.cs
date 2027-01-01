@@ -191,7 +191,11 @@ public class MainViewModel : ObservableObject
         // Before the messaging app opens: a prompt shown after it would cover it and the SMS would never appear
         await _reminderPermission.EnsureAskedAsync();
 
-        await _purchases.PrepareAsync(DataSource.FindCityForTicket(ticket.Id) ?? SelectedCity, ticket);
+        var result = await _purchases.PrepareAsync(DataSource.FindCityForTicket(ticket.Id) ?? SelectedCity, ticket);
+        if (result == SmsPrepareResult.NotSupported)
+        {
+            await ShowInfoAsync(_localizer.SmsNotSupportedTitle, _localizer.SmsNotSupportedText);
+        }
     }
 
     private async Task ToggleFavoriteAsync()

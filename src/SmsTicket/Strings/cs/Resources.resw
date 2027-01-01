@@ -183,6 +183,12 @@
   <data name="PrepareSmsNoteTitle" xml:space="preserve">
     <value>Připravení SMS</value>
   </data>
+  <data name="SmsNotSupportedTitle" xml:space="preserve">
+    <value>Odsud SMS neodešlete</value>
+  </data>
+  <data name="SmsNotSupportedText" xml:space="preserve">
+    <value>Toto zařízení nemá aplikaci pro odesílání SMS. Jízdenku kupte na telefonu se SIM kartou.</value>
+  </data>
   <data name="ChangeCity" xml:space="preserve">
     <value>Změnit město</value>
   </data>
