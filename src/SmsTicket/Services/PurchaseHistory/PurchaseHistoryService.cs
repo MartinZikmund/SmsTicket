@@ -33,7 +33,7 @@ public sealed class PurchaseHistoryService : IPurchaseHistoryService
     }
 
     public static PurchaseHistoryService Default =>
-        _default ??= new(Path.Combine(ApplicationData.Current.LocalFolder.Path, FileName));
+        _default ??= new(Path.Combine(ApplicationData.Current.LocalFolder.Path, FileName), waitForStorage: WaitForStorageAsync);
 
     public event EventHandler? Changed;
 
@@ -111,11 +111,25 @@ public sealed class PurchaseHistoryService : IPurchaseHistoryService
         return changed;
     }
 
+    // The browser loads stored files after the app starts; File would just report them missing, this call waits
+    private static async Task WaitForStorageAsync()
+    {
+        if (OperatingSystem.IsBrowser())
+        {
+            await ApplicationData.Current.LocalFolder.TryGetItemAsync(FileName);
+        }
+    }
+
     private async Task<List<PurchaseRecord>> LoadAsync()
     {
         if (_records is not null)
         {
             return _records;
+        }
+
+        if (_waitForStorage is not null)
+        {
+            await _waitForStorage();
         }
 
         _records = new();
