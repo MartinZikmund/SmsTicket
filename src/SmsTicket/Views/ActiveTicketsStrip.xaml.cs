@@ -142,7 +142,7 @@ public sealed partial class ActiveTicketsStrip : UserControl
             XamlRoot = XamlRoot,
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() == ContentDialogResult.Primary)
         {
             await ViewModel.AdjustStartAsync(item, picker.Time);
         }

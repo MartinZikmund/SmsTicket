@@ -57,7 +57,7 @@ public sealed partial class HistoryPage : Page
             XamlRoot = XamlRoot,
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await dialog.ShowThemedAsync() == ContentDialogResult.Primary)
         {
             await ViewModel.ClearAsync();
         }

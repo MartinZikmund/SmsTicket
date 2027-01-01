@@ -146,7 +146,7 @@ public static class ConfirmationSmsDialogs
         await _dialogLock.WaitAsync();
         try
         {
-            return await dialog.ShowAsync();
+            return await dialog.ShowThemedAsync();
         }
         finally
         {

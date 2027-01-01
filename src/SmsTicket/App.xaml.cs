@@ -69,6 +69,13 @@ public partial class App : Application
 #endif
     }
 
+#if __ANDROID__ || __IOS__
+    // The status bar icons only follow the system theme on their own
+    private static void UpdateStatusBar(ElementTheme theme) =>
+        Windows.UI.ViewManagement.StatusBar.GetForCurrentView().ForegroundColor =
+            theme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+#endif
+
     public static void ApplyLanguage(string languageTag) =>
         Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = languageTag;
 
@@ -97,9 +104,15 @@ public partial class App : Application
             MainWindow.Content = rootFrame;
 
             rootFrame.NavigationFailed += OnNavigationFailed;
+#if __ANDROID__ || __IOS__
+            rootFrame.ActualThemeChanged += (root, _) => UpdateStatusBar(root.ActualTheme);
+#endif
         }
 
         ApplyTheme(appSettings.Theme);
+#if __ANDROID__ || __IOS__
+        UpdateStatusBar(rootFrame.ActualTheme);
+#endif
 
         if (rootFrame.Content == null)
         {

@@ -389,7 +389,11 @@
                                         <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind local:MainPage.DuplicateText}" />
                                     </StackPanel>
                                     <TextBlock Grid.Row="1" TextWrapping="Wrap">
-                                        <Run FontWeight="SemiBold" Text="{x:Bind local:MainPage.PriceText(Price)}" />
+                                        <!--  Set explicitly: cards created after a city change would inherit the system theme's color  -->
+                                        <Run
+                                            FontWeight="SemiBold"
+                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                            Text="{x:Bind local:MainPage.PriceText(Price)}" />
                                         <Run Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind local:MainPage.SmsPriceSuffix(SmsPriceAdditional)}" />
                                     </TextBlock>
                                     <TextBlock

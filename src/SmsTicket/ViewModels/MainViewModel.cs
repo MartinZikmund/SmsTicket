@@ -11,6 +11,7 @@ using SmsTicket.Services.PurchaseHistory;
 using SmsTicket.Services.Reminders;
 using SmsTicket.Services.Settings;
 using SmsTicket.Services.Sms;
+using SmsTicket.Views;
 using Windows.UI.StartScreen;
 
 namespace SmsTicket.ViewModels;
@@ -261,6 +262,6 @@ public class MainViewModel : ObservableObject
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot,
         };
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 }
