@@ -8,11 +8,12 @@ using Uno.AdMob;
 using Uno.AdMob.Configuration;
 using SmsTicket.Configuration;
 using SmsTicket.Data;
+using SmsTicket.Services;
 using SmsTicket.Services.AppSettings;
 using SmsTicket.Services.Settings;
-using SmsTicket.Data.Models;
 using SmsTicket.Services.ActiveTickets;
 using SmsTicket.Services.Confirmation;
+using SmsTicket.Services.Localizer;
 using SmsTicket.Services.PurchaseHistory;
 using SmsTicket.Services.Reminders;
 using SmsTicket.Services.Sms;
@@ -48,6 +49,10 @@ public partial class App : Application
 
     private static Window? _window;
 
+    /// <summary>Null until the window has content.</summary>
+    public static bool? IsDarkTheme =>
+        (_window?.Content as FrameworkElement)?.ActualTheme is { } theme ? theme == ElementTheme.Dark : null;
+
     public static void ApplyTheme(ThemePreference theme)
     {
         // Application.RequestedTheme can't change at runtime, the root element's theme can
@@ -69,6 +74,13 @@ public partial class App : Application
 #endif
     }
 
+#if __ANDROID__ || __IOS__
+    // The status bar icons only follow the system theme on their own
+    private static void UpdateStatusBar(ElementTheme theme) =>
+        Windows.UI.ViewManagement.StatusBar.GetForCurrentView().ForegroundColor =
+            theme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+#endif
+
     public static void ApplyLanguage(string languageTag) =>
         Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = languageTag;
 
@@ -81,6 +93,7 @@ public partial class App : Application
 
         (var host, MainWindow) = BuildHost();
         _window = MainWindow;
+        MainWindow.Title = new LocalizationService().SMSTicket;
 
         AppConfig = host.Services.GetRequiredService<IOptions<AppConfig>>().Value;
 
@@ -97,9 +110,15 @@ public partial class App : Application
             MainWindow.Content = rootFrame;
 
             rootFrame.NavigationFailed += OnNavigationFailed;
+#if __ANDROID__ || __IOS__
+            rootFrame.ActualThemeChanged += (root, _) => UpdateStatusBar(root.ActualTheme);
+#endif
         }
 
         ApplyTheme(appSettings.Theme);
+#if __ANDROID__ || __IOS__
+        UpdateStatusBar(rootFrame.ActualTheme);
+#endif
 
         if (rootFrame.Content == null)
         {
@@ -212,11 +231,12 @@ public partial class App : Application
         // Runs from an async void dispatcher callback, where an exception would end the process
         try
         {
-            var record = PurchaseRecord.FromTicket(city, ticket, DateTimeOffset.Now);
-            ConfirmationSmsListeners.Create().Start(record.Id);
-            SmsService smsService = new();
-            await smsService.PrepareSmsAsync(ticket.PhoneNumber, ticket.SmsText);
-            await PurchaseHistoryService.Default.AddAsync(record);
+            TicketPurchaseService purchases = new(
+                new SmsService(),
+                PurchaseHistoryService.Default,
+                ConfirmationSmsListeners.Create(),
+                TimeProvider.System);
+            await purchases.PrepareAsync(city, ticket);
         }
         catch (Exception ex)
         {

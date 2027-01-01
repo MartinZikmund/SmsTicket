@@ -24,11 +24,7 @@ public class LocalizationService : ILocalizerService
                 {
                     if (_resourceLoader == null)
                     {
-#if !HAS_UNO
-                        _resourceLoader = ResourceLoader.GetForViewIndependentUse("SmsTicket/Resources");
-#else
                         _resourceLoader = new ResourceLoader();
-#endif
                     }
                     var translation = _resourceLoader.GetString(key);
                     if (!string.IsNullOrEmpty(translation))
@@ -36,9 +32,9 @@ public class LocalizationService : ILocalizerService
                         return translation;
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // ignored
+                    System.Diagnostics.Trace.WriteLine($"Resource {key} unavailable: {ex.Message}");
                 }
             }
             return key;
@@ -68,6 +64,8 @@ public class LocalizationService : ILocalizerService
     public string FavoriteAddedDescription => this[nameof(FavoriteAddedDescription)];
     public string PrepareSmsNote => this[nameof(PrepareSmsNote)];
     public string PrepareSmsNoteTitle => this[nameof(PrepareSmsNoteTitle)];
+    public string SmsNotSupportedTitle => this[nameof(SmsNotSupportedTitle)];
+    public string SmsNotSupportedText => this[nameof(SmsNotSupportedText)];
     public string ChangeCity => this[nameof(ChangeCity)];
     public string ChooseCity => this[nameof(ChooseCity)];
     public string PhotoInfo => this[nameof(PhotoInfo)];

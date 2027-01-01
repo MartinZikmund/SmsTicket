@@ -18,7 +18,10 @@ public class MainActivity : Uno.UI.Runtime.Android.ApplicationActivity
     {
         global::AndroidX.Core.SplashScreen.SplashScreen.InstallSplashScreen(this);
 
+        // Before Uno's own setup and after it, so this one wins
+        AppThemeSystemBars.Apply(this);
         base.OnCreate(savedInstanceState);
+        AppThemeSystemBars.Apply(this);
     }
 
     protected override void OnResume()

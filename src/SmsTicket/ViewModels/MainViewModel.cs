@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using SmsTicket.Data;
 using SmsTicket.Data.Models;
+using SmsTicket.Services;
 using SmsTicket.Services.AppSettings;
 using SmsTicket.Services.Favorites;
 using SmsTicket.Services.Confirmation;
@@ -10,6 +11,7 @@ using SmsTicket.Services.PurchaseHistory;
 using SmsTicket.Services.Reminders;
 using SmsTicket.Services.Settings;
 using SmsTicket.Services.Sms;
+using SmsTicket.Views;
 using Windows.UI.StartScreen;
 
 namespace SmsTicket.ViewModels;
@@ -20,11 +22,9 @@ public class MainViewModel : ObservableObject
     private const string FavoriteHintShownKey = "FavoriteHintShown";
 
     private readonly ISettingsService _settings;
-    private readonly ISmsService _smsService;
     private readonly IAppSettings _appSettings;
     private readonly FavoritesStore _favorites;
-    private readonly IPurchaseHistoryService _purchaseHistory;
-    private readonly IConfirmationSmsListener _confirmationListener;
+    private readonly TicketPurchaseService _purchases;
     private readonly ReminderPermissionGate _reminderPermission;
     private readonly LocalizationService _localizer = new();
 
@@ -40,10 +40,12 @@ public class MainViewModel : ObservableObject
         ILocationProvider? locationProvider = null,
         IReminderPermission? reminderPermission = null)
     {
-        _confirmationListener = confirmationListener ?? new NoOpConfirmationSmsListener();
         _settings = settings;
-        _smsService = smsService;
-        _purchaseHistory = purchaseHistory;
+        _purchases = new TicketPurchaseService(
+            smsService,
+            purchaseHistory,
+            confirmationListener ?? new NoOpConfirmationSmsListener(),
+            TimeProvider.System);
         _appSettings = new AppSettings(_settings);
         _reminderPermission = new ReminderPermissionGate(_appSettings, reminderPermission ?? ReminderPermissions.Create());
         _favorites = new FavoritesStore(_settings, id => DataSource.FindTicket(id) is not null);
@@ -187,15 +189,14 @@ public class MainViewModel : ObservableObject
             _appSettings.FirstTimeUse = false;
         }
 
-        var record = PurchaseRecord.FromTicket(DataSource.FindCityForTicket(ticket.Id) ?? SelectedCity, ticket, DateTimeOffset.Now);
-
         // Before the messaging app opens: a prompt shown after it would cover it and the SMS would never appear
         await _reminderPermission.EnsureAskedAsync();
 
-        // Listen before the SMS goes out: only messages arriving later are offered
-        _confirmationListener.Start(record.Id);
-        await _smsService.PrepareSmsAsync(ticket.PhoneNumber, ticket.SmsText);
-        await _purchaseHistory.AddAsync(record);
+        var result = await _purchases.PrepareAsync(DataSource.FindCityForTicket(ticket.Id) ?? SelectedCity, ticket);
+        if (result == SmsPrepareResult.NotSupported)
+        {
+            await ShowInfoAsync(_localizer.SmsNotSupportedTitle, _localizer.SmsNotSupportedText);
+        }
     }
 
     private async Task ToggleFavoriteAsync()
@@ -261,6 +262,6 @@ public class MainViewModel : ObservableObject
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot,
         };
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
     }
 }

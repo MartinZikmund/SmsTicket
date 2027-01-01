@@ -44,6 +44,9 @@
 
             <localizer:LocalizationService x:Key="Localizer" />
 
+            <!--  Uno dims the page behind dialogs with this; its light value is a white haze over our dark theme  -->
+            <SolidColorBrush x:Key="SystemControlPageBackgroundMediumAltMediumBrush" Color="#4D000000" />
+
             <!--  Brand accent  -->
             <Color x:Key="SystemAccentColor">#0472D8</Color>
             <Color x:Key="SystemAccentColorLight1">#2B8AE6</Color>
