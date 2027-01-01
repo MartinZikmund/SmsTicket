@@ -1,29 +1,33 @@
-# Store assets
+# Store images
 
-| Folder | Store | Size |
+One command makes every image for Google Play and the App Store in English and Czech. The results go to `out/`, which git ignores.
+
+```
+cd docs/store
+npm ci
+npm run build
+```
+
+It needs Node.js 22, Microsoft Edge and the .NET SDK with the WebAssembly workload. The headlines use Bahnschrift on Windows and DIN Alternate on macOS.
+
+The script publishes the WebAssembly app, fills it with sample purchases, takes its screens in headless Edge and draws the store images around them. The browser version has no ads and no status bar, so neither can end up in a store image.
+
+| File in `out/<lang>/` | Where it goes | Size |
 | --- | --- | --- |
-| `android/<lang>/phone-*.jpg` | Google Play phone screenshots | 1080×1920 |
-| `android/<lang>/feature-graphic.jpg` | Google Play feature graphic | 1024×500 |
-| `ios/<lang>/iphone-*.jpg` | App Store iPhone screenshots (upload resized to 1206×2622, the size the 6.3" slot accepts) | 1290×2796 |
-| `ipad/<lang>/ipad-*.jpg` | App Store 13" iPad screenshots | 2064×2752 |
+| `play-phone-*.jpg` | Google Play, phone | 1080×1920 |
+| `play-tablet-*.jpg` | Google Play, 7" and 10" tablet. No headlines, Google asks for the bare app there | 1440×2560 |
+| `play-feature-graphic.jpg` | Google Play, feature graphic | 1024×500 |
+| `iphone-6.9-*.jpg` | App Store, 6.9" iPhone | 1290×2796 |
+| `iphone-6.3-*.jpg` | App Store, 6.3" iPhone | 1206×2622 |
+| `ipad-13-*.jpg` | App Store, 13" iPad | 2064×2752 |
 
-The app screens they're made from:
+`out/play-icon.png` (512×512) is the Google Play icon. The App Store takes its icon from the app package.
 
-- `raw/<lang>-*.jpg`: phone, from the `smsticket-phone` emulator (1344×2992).
-- `raw-ipad/<lang>-*.jpg`: the same emulator switched to `wm size 2064x2752` and `wm density 320`, with System UI demo mode on for a clean status bar.
+Upload the screenshots in the order of their numbers: the tram line continues from one to the next.
 
-Both come from a Debug build with ads turned off and a seeded purchase history.
+## Changing them
 
-## Regenerate
-Replace the raw screens, then run (Windows, needs Microsoft Edge and Pillow):
-
-```
-python docs/store/make.py           # Play phone shots     -> out/<lang>-<n>-<screen>.png
-set IOS=1 && python docs/store/make.py  # App Store iPhone -> out-ios/
-python docs/store/ipad.py           # App Store iPad       -> out-ipad/
-python docs/store/feature.py        # Play feature graphic -> out/feature-<lang>.png
-```
-
-Then copy the renders into the matching folders above. Headlines and colors are at the top of `make.py`, and `ipad.py` has its own copy.
-
-Upload screenshots one at a time, in order: both consoles sort a multi-file upload by whichever finishes first.
+- Headlines, sample purchases, cities and themes: `content.mjs`
+- Look and sizes: `render.mjs`
+- `npm run build -- --render-only` redraws the images from the last screens.
+- `--lang en` and `--format play-phone` take only some of the screens. `--app <wwwroot>` uses an app that is already published.

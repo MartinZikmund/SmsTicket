@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon: the tram from Assets/Icons/icon_foreground.svg in one color, with the face cut out -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M45.5 26.8L48 24.5H60L62.5 26.8M50.5 24.5L52 31M57.5 24.5L56 31"
+        android:strokeColor="#000"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#000"
+        android:fillType="evenOdd"
+        android:pathData="M45 31H63A13 13 0 0 1 76 44V62A13 13 0 0 1 63 75H49L39.5 82.5C38.3 83.4 36.8 82.6 36.9 81.2L37.4 73.2A13 13 0 0 1 32 62V44A13 13 0 0 1 45 31ZM44 38A6.5 6.5 0 0 0 37.5 44.5V50A6.5 6.5 0 0 0 44 56.5H64A6.5 6.5 0 0 0 70.5 50V44.5A6.5 6.5 0 0 0 64 38ZM38.6 63.4a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM62.6 63.4a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM49.98 66.26Q54 69.34 58.02 66.26A1.3 1.3 0 0 1 59.58 68.34Q54 72.46 48.42 68.34A1.3 1.3 0 0 1 49.98 66.26Z" />
+</vector>

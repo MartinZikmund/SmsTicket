@@ -26,6 +26,13 @@
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) =='android'">24</SupportedOSPlatformVersion>
     </PropertyGroup>
 
+    <!-- icon_foreground.svg already has its margins; Android shows only the middle 72 of 108 dp -->
+    <PropertyGroup>
+        <UnoIconForegroundScale>1</UnoIconForegroundScale>
+        <UnoIconForegroundScale Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">0.6667</UnoIconForegroundScale>
+        <UnoSplashScreenBackgroundColor>#1371C8</UnoSplashScreenBackgroundColor>
+    </PropertyGroup>
+
     <!-- The plain net11.0 target exists for unit tests, which have no native ICU to load -->
     <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
         <SkipIcuDataInitializerGenerator>true</SkipIcuDataInitializerGenerator>
