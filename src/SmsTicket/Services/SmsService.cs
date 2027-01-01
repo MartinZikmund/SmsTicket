@@ -2,7 +2,7 @@ namespace SmsTicket.Services.Sms;
 
 public class SmsService : ISmsService
 {
-    public async Task PrepareSmsAsync(string recipientNumber, string text)
+    public async Task<SmsPrepareResult> PrepareSmsAsync(string recipientNumber, string text)
     {
 #if __IOS__
         if (!SmsComposer.CanSendText)
@@ -12,7 +12,7 @@ public class SmsService : ISmsService
             dlg.Content = "Your device does not support telephony";
             dlg.PrimaryButtonText = "Ok";
             await dlg.ShowAsync();
-            return;
+            return SmsPrepareResult.NotSupported;
         }
 
         await SmsComposer.ComposeAsync(recipientNumber, text);
@@ -22,5 +22,6 @@ public class SmsService : ISmsService
         chatMessage.Recipients.Add(recipientNumber);
         await Windows.ApplicationModel.Chat.ChatMessageManager.ShowComposeSmsMessageAsync(chatMessage);
 #endif
+        return SmsPrepareResult.Prepared;
     }
 }

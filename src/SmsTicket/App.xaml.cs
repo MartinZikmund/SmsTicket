@@ -8,9 +8,9 @@ using Uno.AdMob;
 using Uno.AdMob.Configuration;
 using SmsTicket.Configuration;
 using SmsTicket.Data;
+using SmsTicket.Services;
 using SmsTicket.Services.AppSettings;
 using SmsTicket.Services.Settings;
-using SmsTicket.Data.Models;
 using SmsTicket.Services.ActiveTickets;
 using SmsTicket.Services.Confirmation;
 using SmsTicket.Services.PurchaseHistory;
@@ -212,11 +212,12 @@ public partial class App : Application
         // Runs from an async void dispatcher callback, where an exception would end the process
         try
         {
-            var record = PurchaseRecord.FromTicket(city, ticket, DateTimeOffset.Now);
-            ConfirmationSmsListeners.Create().Start(record.Id);
-            SmsService smsService = new();
-            await smsService.PrepareSmsAsync(ticket.PhoneNumber, ticket.SmsText);
-            await PurchaseHistoryService.Default.AddAsync(record);
+            TicketPurchaseService purchases = new(
+                new SmsService(),
+                PurchaseHistoryService.Default,
+                ConfirmationSmsListeners.Create(),
+                TimeProvider.System);
+            await purchases.PrepareAsync(city, ticket);
         }
         catch (Exception ex)
         {
