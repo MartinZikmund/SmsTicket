@@ -48,6 +48,10 @@ public partial class App : Application
 
     private static Window? _window;
 
+    /// <summary>Null until the window has content.</summary>
+    public static bool? IsDarkTheme =>
+        (_window?.Content as FrameworkElement)?.ActualTheme is { } theme ? theme == ElementTheme.Dark : null;
+
     public static void ApplyTheme(ThemePreference theme)
     {
         // Application.RequestedTheme can't change at runtime, the root element's theme can
