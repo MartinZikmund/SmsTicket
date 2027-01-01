@@ -17,20 +17,23 @@ public sealed class PurchaseHistoryService : IPurchaseHistoryService
 
     private readonly string _filePath;
     private readonly int _maxEntries;
+    private readonly Func<Task>? _waitForStorage;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     // Newest first
     private List<PurchaseRecord>? _records;
     private bool _backupCorruptFileOnSave;
 
-    public PurchaseHistoryService(string filePath, int maxEntries = DefaultMaxEntries)
+    /// <param name="waitForStorage">Completes once files in the folder can be read.</param>
+    public PurchaseHistoryService(string filePath, int maxEntries = DefaultMaxEntries, Func<Task>? waitForStorage = null)
     {
+        _waitForStorage = waitForStorage;
         _filePath = filePath;
         _maxEntries = maxEntries;
     }
 
     public static PurchaseHistoryService Default =>
-        _default ??= new(Path.Combine(ApplicationData.Current.LocalFolder.Path, FileName));
+        _default ??= new(Path.Combine(ApplicationData.Current.LocalFolder.Path, FileName), waitForStorage: WaitForStorageAsync);
 
     public event EventHandler? Changed;
 
@@ -108,11 +111,25 @@ public sealed class PurchaseHistoryService : IPurchaseHistoryService
         return changed;
     }
 
+    // The browser loads stored files after the app starts; File would just report them missing, this call waits
+    private static async Task WaitForStorageAsync()
+    {
+        if (OperatingSystem.IsBrowser())
+        {
+            await ApplicationData.Current.LocalFolder.TryGetItemAsync(FileName);
+        }
+    }
+
     private async Task<List<PurchaseRecord>> LoadAsync()
     {
         if (_records is not null)
         {
             return _records;
+        }
+
+        if (_waitForStorage is not null)
+        {
+            await _waitForStorage();
         }
 
         _records = new();
