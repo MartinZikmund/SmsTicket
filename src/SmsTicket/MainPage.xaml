@@ -37,7 +37,7 @@
 
                     <Grid
                         x:Name="HeroContent"
-                        Height="260"
+                        Height="160"
                         utu:SafeArea.Insets="Top"
                         utu:SafeArea.Mode="Margin">
                         <Button
@@ -467,10 +467,19 @@
 
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
-                <VisualState x:Name="NarrowState" />
-                <VisualState x:Name="WideState">
+                <!--  Phones in landscape: leave room for the tickets  -->
+                <VisualState x:Name="ShortHeroState" />
+                <VisualState x:Name="NormalHeroState">
                     <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="640" />
+                        <AdaptiveTrigger MinWindowHeight="480" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="HeroContent.Height" Value="260" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="TallHeroState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowHeight="640" MinWindowWidth="640" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="HeroContent.Height" Value="320" />
