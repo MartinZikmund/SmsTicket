@@ -4,13 +4,7 @@ Buy public transport tickets by SMS in Czech cities, without having to remember 
 
 <a href="https://play.google.com/store/apps/details?id=com.sphereline.smsticketandroid">Get it on Google Play</a>
 
-<p>
-  <img src="docs/images/01-main.jpg" width="180" alt="Buying an SMS ticket in Brno, with active tickets and favorites" />
-  <img src="docs/images/02-picker.jpg" width="180" alt="Choosing one of 13 Czech cities" />
-  <img src="docs/images/03-history.jpg" width="180" alt="Purchase history with monthly totals" />
-  <img src="docs/images/04-dark.jpg" width="180" alt="City transit info in dark mode" />
-  <img src="docs/images/05-settings.jpg" width="180" alt="Theme and language settings" />
-</p>
+![Buying a ticket in Prague, choosing one of 13 cities, the purchase history, the dark theme and city info](https://github.com/user-attachments/assets/75ef8729-3aba-40b2-8ff6-c52e8382e5ab)
 
 ## Features
 
