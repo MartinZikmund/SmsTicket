@@ -13,6 +13,7 @@ using SmsTicket.Services.AppSettings;
 using SmsTicket.Services.Settings;
 using SmsTicket.Services.ActiveTickets;
 using SmsTicket.Services.Confirmation;
+using SmsTicket.Services.Localizer;
 using SmsTicket.Services.PurchaseHistory;
 using SmsTicket.Services.Reminders;
 using SmsTicket.Services.Sms;
@@ -92,6 +93,7 @@ public partial class App : Application
 
         (var host, MainWindow) = BuildHost();
         _window = MainWindow;
+        MainWindow.Title = new LocalizationService().SMSTicket;
 
         AppConfig = host.Services.GetRequiredService<IOptions<AppConfig>>().Value;
 
