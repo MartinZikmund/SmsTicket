@@ -39,6 +39,10 @@ forward-merge PR, keeping **main's** `version.json` in the conflict.
 `release.yml` can also be dispatched by hand on a release branch: `only` (`android`, `ios`) builds and publishes one
 head without tagging, and `force` re-uploads a commit that already reached a store.
 
+To check that production packages still build, run **Release** on any branch with `rehearse` ticked. It builds and signs
+both heads with the production settings, like a real release, and uploads and tags nothing. The packages are in the
+run's artifacts.
+
 ## How versions are computed
 
 `version.json` at the repo root holds `major.minor` and a prerelease tag. `main` is always the *next* release with
