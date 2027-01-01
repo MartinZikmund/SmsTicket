@@ -37,6 +37,23 @@ public class PurchaseHistoryServiceTests
     }
 
     [TestMethod]
+    public async Task GetAll_WhenStorageIsReadyLater_ReadsTheStoredRecords()
+    {
+        await new PurchaseHistoryService(FilePath).AddAsync(CreateRecord(DateTimeOffset.Now));
+        var notReadyYet = FilePath + ".hidden";
+        File.Move(FilePath, notReadyYet);
+        PurchaseHistoryService service = new(FilePath, waitForStorage: async () =>
+        {
+            await Task.Yield();
+            File.Move(notReadyYet, FilePath);
+        });
+
+        var all = await service.GetAllAsync();
+
+        Assert.AreEqual(1, all.Count);
+    }
+
+    [TestMethod]
     public async Task Add_PersistsAcrossInstances()
     {
         var record = CreateRecord(new DateTimeOffset(2026, 11, 21, 8, 30, 0, TimeSpan.FromHours(1)));
